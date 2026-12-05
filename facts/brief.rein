@@ -1,0 +1,17 @@
+interface Input {
+  /** The repository to check, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * The brief that judges the pre-push facts of a repository.
+ */
+export default function brief({ repo }: Input) {
+  return `Use the path of ${repo}. If it is a link, clone it into a new
+  empty folder first. Run scripts/hook-facts.sh <path> --measure from the
+  pre-push folder (\`rein list -l pre-push\`). It prints JSON evidence: the
+  hook system, its files and steps, hints for a timing guard, parallel runs
+  and changed-file scope, and one timed run of the hook on a clean clone of
+  the default branch. Read the hook files and the code. Judge each fact from
+  the evidence and the code. Answer each fact as true or false.`;
+}

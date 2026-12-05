@@ -1,0 +1,22 @@
+import { open } from "../pr/open";
+import { Change } from "./change.struct";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Find the slowest step of the pre-push hook, and cut its time in one
+ * change.
+ */
+export default async function fix({ repo }: Input) {
+  /** The one change that cuts the slowest step, with what to measure. */
+  const change: Change = await request(`Read the timing of the pre-push
+  hook of ${repo}. Use the last run of scripts/hook-facts.sh <path> --measure
+  in this run. Run it once if there is none. Read timing_lines and steps.
+  Find the slowest step. Write one change that cuts its time without
+  dropping its check. Say what to measure before and after.`);
+
+  return open(repo=repo, change=change.text);
+}

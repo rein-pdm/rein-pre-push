@@ -1,0 +1,18 @@
+import { open } from "../pr/open";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Run the independent read-only checks at the same time.
+ */
+export default function parallelize({ repo }: Input) {
+  return open(repo=repo, change=`Run the independent read-only checks in the
+  pre-push hook at the same time: linters, type check and unit tests. Start
+  each in the background, keep its own log, and wait for all of them. If any
+  check fails, the hook fails and prints that check's log. Do not run in
+  parallel any step that writes files or changes git state. This change
+  drops no check.`);
+}

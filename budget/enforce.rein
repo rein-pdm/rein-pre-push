@@ -1,0 +1,20 @@
+import { open } from "../pr/open";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Make the hook measure its own run time, and fail above 10 minutes.
+ */
+export default function enforce({ repo }: Input) {
+  return open(repo=repo, change=`Make the pre-push hook measure its own run
+  time. Record the start with date +%s. Print each step's time when it ends.
+  At the end, print the total and the three slowest steps. Fail the hook
+  when the total passes 600 seconds. Add a test or check that proves the
+  guard: it must fail above the limit and pass below it. The test may lower
+  the limit through an environment variable such as PRE_PUSH_BUDGET_SECONDS,
+  but the default must stay 600. This change drops no check to meet the
+  budget.`);
+}

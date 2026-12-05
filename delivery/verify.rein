@@ -1,0 +1,33 @@
+import { fix } from "./fix";
+
+interface Input {
+  /** The repository to check, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Check that the pre-push hook finishes within 10 minutes.
+ */
+export default async function verify({ repo }: Input) {
+  /** "met": the hook exits 0 and its total is at most 600 s. "missed":
+   * the hook exits 0 and its total is above 600 s. "cannot measure": the
+   * output has an error, or the hook fails on the clean clone. */
+  const result: "met" | "missed" | "cannot measure" = await request(`Run
+  scripts/hook-facts.sh <path of ${repo}> --measure from the pre-push folder
+  (\`rein list -l pre-push\`). Read measure.total_seconds,
+  measure.hook_exit_code and error. Answer "met" or "missed" from the total
+  when the hook exits 0. Answer "cannot measure" when error is set or the
+  hook exits non-zero.`);
+
+  if (result === "met") {
+    return `Pre-push is complete for ${repo}: the hook finishes in 600 s.`;
+  }
+
+  if (result === "cannot measure") {
+    return `Stop. You cannot measure the pre-push hook of ${repo}. Report
+    what is missing: the error, or the step that fails on the clean clone.
+    Then end the run. Do not wait for it.`;
+  }
+
+  return fix(repo=repo);
+}

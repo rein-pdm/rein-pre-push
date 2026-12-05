@@ -1,0 +1,31 @@
+import { add as addHook } from "./hook/add";
+import { enforce as enforceBudget } from "./budget/enforce";
+import { parallelize as parallelSteps } from "./steps/parallelize";
+import { scope as scopeSteps } from "./steps/scope";
+import { trim as trimSteps } from "./steps/trim";
+import { verify } from "./delivery/verify";
+import { Facts } from "./facts.struct";
+import { brief } from "./facts/brief";
+
+interface Input {
+  /** The repository whose pre-push hook to manage, as a link or a path. */
+  repo: string;
+}
+
+/** Keep the pre-push hook under 10 minutes, one gate at a time. */
+export default async function main({ repo }: Input) {
+  /** The pre-push facts of the repo, judged from the evidence. */
+  const facts: Facts = await request(brief(repo=repo));
+
+  if (!facts.has_hook) { return addHook(repo=repo); }
+
+  if (!facts.enforces_budget) { return enforceBudget(repo=repo); }
+
+  if (!facts.runs_in_parallel) { return parallelSteps(repo=repo); }
+
+  if (!facts.scoped_to_change) { return scopeSteps(repo=repo); }
+
+  if (!facts.within_budget) { return trimSteps(repo=repo); }
+
+  return verify(repo=repo);
+}

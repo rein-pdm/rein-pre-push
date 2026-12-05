@@ -1,0 +1,18 @@
+import { open } from "../pr/open";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Cut the time of the slowest step without dropping its check.
+ */
+export default function trim({ repo }: Input) {
+  return open(repo=repo, change=`Find the slowest step in the pre-push hook
+  from its timing. Cut its time without dropping its check: add a cache,
+  reuse a build that the step and the next step both need, scope the step to
+  the pushed diff, or move a task that is not a check, such as an install or
+  an asset export, out of the hook. Name the step and its time before and
+  after. This change drops no check to meet the budget.`);
+}

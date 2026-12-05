@@ -1,0 +1,19 @@
+import { open } from "../pr/open";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Add a pre-push hook that runs the repo's checks. Reuse the hook system
+ * the repo already has before adding one.
+ */
+export default function add({ repo }: Input) {
+  return open(repo=repo, change=`Add a pre-push hook that runs the repo's
+  checks: lint, type check, unit tests and the build, or their equivalents.
+  Use the hook system the repo already has: husky, lefthook,
+  simple-git-hooks, or .githooks with the hooks path set by its setup.
+  Only when none exists, add husky with the repo's package manager. The
+  hook must fail when a check fails. This change drops no check.`);
+}

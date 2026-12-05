@@ -1,0 +1,5 @@
+/** The one change to make, with what to measure before and after. */
+export default interface Change {
+  /** The text of the change, for pr/open. */
+  text: string;
+}

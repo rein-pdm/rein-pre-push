@@ -1,0 +1,24 @@
+interface Input {
+  /** The repository to change. */
+  repo: string;
+  /** The one change this pull request makes. */
+  change: string;
+}
+
+/**
+ * Open one small pull request, stacked on the one before it.
+ */
+export default function open({ repo, change }: Input) {
+  return `Make one change in ${repo}: ${change}
+  Put only this change in the pull request.
+  Measure the hook's total time before and after the change, with
+  scripts/hook-facts.sh <path> --measure. Write both numbers in the pull
+  request body, with each step's time.
+  If a pull request from an earlier step of this program is still open,
+  branch from its branch and target it, so the pull requests stack.
+  Otherwise branch from the default branch and target it.
+  In a new worktree, run git submodule update --init first, so the repo's
+  checks see every submodule.
+  Run the repo's checks. Open the pull request. Do not wait for review.
+  Then start this program again on top of the new branch.`;
+}

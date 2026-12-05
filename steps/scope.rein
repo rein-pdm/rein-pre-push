@@ -1,0 +1,20 @@
+import { open } from "../pr/open";
+
+interface Input {
+  /** The repository to change, as a link or a path. */
+  repo: string;
+}
+
+/**
+ * Run slow steps only for the files the pushed diff touches.
+ */
+export default function scope({ repo }: Input) {
+  return open(repo=repo, change=`Scope the slow steps of the pre-push hook to
+  the pushed diff. Get the changed files with git diff --name-only
+  origin/<default branch>...HEAD. Run the tests related to changed files,
+  the screenshots or audits only for changed routes or components, the build
+  only when app code changed, and the formatters and linters on changed
+  files where the tool supports it. When the diff cannot be scoped, such as
+  a lockfile or config change, run the full set. This change drops no check.
+  It only limits the files each check covers.`);
+}

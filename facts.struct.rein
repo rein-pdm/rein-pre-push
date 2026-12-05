@@ -1,0 +1,26 @@
+/** The pre-push facts of a repository, judged from the evidence. */
+export default interface Facts {
+  /** True only when the repo has a pre-push hook that runs: husky
+   * (.husky/pre-push), .githooks/pre-push with the hooks path set by the
+   * repo's setup, lefthook, or simple-git-hooks. The hook must run the
+   * repo's checks: lint, tests, build, or their equivalents. An empty hook
+   * or one that only prints text does not count. */
+  has_hook: boolean;
+  /** True only when the hook measures its own run time, prints each
+   * step's time, names the slowest steps, and fails when the whole run
+   * passes 600 seconds. A test or check must prove the guard. */
+  enforces_budget: boolean;
+  /** True when independent read-only checks (linters, type check, unit
+   * tests) run at the same time, and a failure in any of them still fails
+   * the hook and shows that check's own log. */
+  runs_in_parallel: boolean;
+  /** True when slow steps run only for what the pushed diff touches: the
+   * tests of changed files, screenshots or audits of changed routes, and
+   * the build only when app code changed. The full run is the fallback
+   * when the diff cannot be scoped, such as a lockfile or config change. */
+  scoped_to_change: boolean;
+  /** True only when a measured run of the hook on a clean checkout of the
+   * default branch finishes in at most 600 seconds. Use the total from
+   * scripts/hook-facts.sh --measure, or the hook's own timing log. */
+  within_budget: boolean;
+}
