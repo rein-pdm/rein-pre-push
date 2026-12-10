@@ -10,23 +10,30 @@ interface Input {
  */
 export default async function verify({ repo }: Input) {
   /** "met": the hook exits 0 and its total is at most 600 s. "missed":
-   * the hook exits 0 and its total is above 600 s. "cannot measure": the
-   * output has an error, or the hook fails on the clean clone. */
-  const result: "met" | "missed" | "cannot measure" = await request(`Run
-  scripts/hook-facts.sh <path of ${repo}> --measure from the pre-push folder
-  (\`rein list -l pre-push\`). Read measure.total_seconds,
-  measure.hook_exit_code and error. Answer "met" or "missed" from the total
-  when the hook exits 0. Answer "cannot measure" when error is set or the
-  hook exits non-zero.`);
+   * the hook exits 0 and its total is above 600 s. "hook fails": the hook
+   * exits non-zero on the clean clone. "cannot measure": the output has an
+   * error. */
+  const result: "met" | "missed" | "hook fails" | "cannot measure" =
+    await request(`Run scripts/hook-facts.sh <path of ${repo}> --measure
+  from the pre-push folder (\`rein list -l pre-push\`). Read
+  measure.total_seconds, measure.hook_exit_code and error. Answer "met" or
+  "missed" from the total when the hook exits 0. Answer "hook fails" when
+  the hook exits non-zero. Answer "cannot measure" when error is set.`);
 
   if (result === "met") {
     return `Pre-push is complete for ${repo}: the hook finishes in 600 s.`;
   }
 
+  if (result === "hook fails") {
+    return `Stop. Verdict: the pre-push hook of ${repo} fails on a clean
+    clone of the default branch. Report the failing step: name it from
+    measure.log_tail. Report measure.total_seconds and each step's time from
+    measure.timing_lines. Then end the run. Do not wait for it.`;
+  }
+
   if (result === "cannot measure") {
     return `Stop. You cannot measure the pre-push hook of ${repo}. Report
-    what is missing: the error, or the step that fails on the clean clone.
-    Then end the run. Do not wait for it.`;
+    the error. Then end the run. Do not wait for it.`;
   }
 
   return fix(repo=repo);
