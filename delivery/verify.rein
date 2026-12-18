@@ -16,9 +16,12 @@ export default async function verify({ repo }: Input) {
   const result: "met" | "missed" | "hook fails" | "cannot measure" =
     await request(`Run scripts/hook-facts.sh <path of ${repo}> --measure
   from the pre-push folder (\`rein list -l pre-push\`). Read
-  measure.total_seconds, measure.hook_exit_code and error. Answer "met" or
-  "missed" from the total when the hook exits 0. Answer "hook fails" when
-  the hook exits non-zero. Answer "cannot measure" when error is set.`);
+  measure.total_seconds, measure.hook_exit_code, measure.install_exit_code
+  and error. Answer "met" or "missed" from the total when the hook exits
+  0. Answer "hook fails" when the hook exits non-zero. When
+  measure.install_exit_code is non-zero the run failed while installing
+  dependencies, so the failure is an install failure, not a failing hook
+  step: say so in the report. Answer "cannot measure" when error is set.`);
 
   if (result === "met") {
     return `Pre-push is complete for ${repo}: the hook finishes in 600 s.`;
@@ -26,14 +29,16 @@ export default async function verify({ repo }: Input) {
 
   if (result === "hook fails") {
     return `Stop. Verdict: the pre-push hook of ${repo} fails on a clean
-    clone of the default branch. Report the failing step: name it from
-    measure.log_tail. Report measure.total_seconds and each step's time from
-    measure.timing_lines. Then end the run. Do not wait for it.`;
+    clone of the default branch. Report measure.hook_exit_code. Report what
+    failed: when measure.install_exit_code is non-zero, report the dependency
+    install failure instead of naming a hook step; otherwise name the failing
+    step from measure.log_tail. Report measure.total_seconds and each step's
+    time from measure.timing_lines. Then end the run. Do not retry the hook.`;
   }
 
   if (result === "cannot measure") {
     return `Stop. You cannot measure the pre-push hook of ${repo}. Report
-    the error. Then end the run. Do not wait for it.`;
+    the error. Then end the run. Do not retry the hook.`;
   }
 
   return fix(repo=repo);
