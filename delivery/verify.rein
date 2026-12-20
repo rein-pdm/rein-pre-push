@@ -12,7 +12,7 @@ export default async function verify({ repo }: Input) {
   /** "met": the hook exits 0 and its total is at most 600 s. "missed":
    * the hook exits 0 and its total is above 600 s. "hook fails": the hook
    * exits non-zero on the clean clone. "cannot measure": the output has an
-   * error. */
+   * error at the top level or in measure. */
   const result: "met" | "missed" | "hook fails" | "cannot measure" =
     await request(`Run scripts/hook-facts.sh <path of ${repo}> --measure
   from the pre-push folder (\`rein list -l pre-push\`). Read
@@ -21,7 +21,8 @@ export default async function verify({ repo }: Input) {
   0. Answer "hook fails" when the hook exits non-zero. When
   measure.install_exit_code is non-zero the run failed while installing
   dependencies, so the failure is an install failure, not a failing hook
-  step: say so in the report. Answer "cannot measure" when error is set.`);
+  step: say so in the report. Answer "cannot measure" when error is set at
+  the top level or in measure.`);
 
   if (result === "met") {
     return `Pre-push is complete for ${repo}: the hook finishes in 600 s.`;
