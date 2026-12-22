@@ -13,6 +13,7 @@ interface Input {
 }
 
 /** Keep the pre-push hook under 10 minutes, one gate at a time. */
+@timeout(0)
 export default async function main({ repo }: Input) {
   /** The pre-push facts of the repo, judged from the evidence. */
   const facts: Facts = await request(brief(repo=repo));

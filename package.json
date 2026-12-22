@@ -1,6 +1,6 @@
 {
   "name": "pre-push",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Keep a repository's pre-push hook under 10 minutes, one gate at a time.",
   "license": "MIT",
   "private": true,
@@ -8,6 +8,6 @@
   "keywords": ["rein", "git", "hooks", "pre-push", "ci"],
   "files": ["**/*.rein", "scripts/*.sh", "README.md", "rein.json"],
   "engines": {
-    "rein": "^0.1.2"
+    "rein": "^0.1.39"
   }
 }
