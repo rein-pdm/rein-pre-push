@@ -60,4 +60,15 @@ if pgrep -qf "^sleep $n\$"; then
   fail "hook sleep $n survived TERM"
 fi
 
+# A timeout must also kill a hook child that made its own process group.
+n=$((100000 + RANDOM))
+repo "$tmp/tgroup" "perl -e 'setpgrp; exec @ARGV' sleep $n"; commit "$tmp/tgroup"
+out="$(PRE_PUSH_HOOK_LIMIT=1 "$script" "$tmp/tgroup" --measure)"
+sleep 1
+if pgrep -qf "^sleep $n\$"; then
+  pkill -KILL -f "^sleep $n\$" || true
+  fail "timeout left hook sleep $n running"
+fi
+[ "$(jq .measure.hook_exit_code <<<"$out")" = 137 ] || fail "timeout want exit 137"
+
 echo ok

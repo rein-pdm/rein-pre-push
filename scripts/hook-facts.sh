@@ -133,7 +133,7 @@ run_limited() {
   set -m
   "$@" &
   pid=$!
-  (sleep "$limit" && kill -KILL -- "-$pid") >/dev/null 2>&1 &
+  (sleep "$limit" && kill_tree "$pid"; kill -KILL -- "-$pid") >/dev/null 2>&1 &
   watch=$!
   trap 'kill_tree "$pid"; kill -KILL -- "-$pid" "-$watch" 2>/dev/null; exit 130' INT TERM HUP
   set +m
