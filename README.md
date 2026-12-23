@@ -13,14 +13,14 @@ No gate drops a check to meet the budget. Each pull request measures the hook's 
 
 ## Scripts
 
-- `scripts/hook-facts.sh <repo-path> [--measure]` prints one JSON object. It names the hook system and its files, lists the steps the hook runs, and reports hints for a timing guard, parallel checks and changed-file scope. With `--measure`, it runs the hook once in a temporary clone of the default branch and reports the total seconds. It never pushes.
+- `scripts/hook-facts.sh <repo-path> [--measure]` prints one JSON object. It names the hook system and its files, lists the steps the hook runs, and reports hints for a timing guard, parallel checks and changed-file scope. With `--measure`, it runs the hook once in a temporary clone of the default branch and reports the total seconds. It never pushes. It exits 1 and prints an `error` field when it fails. It kills a measured run after `PRE_PUSH_HOOK_LIMIT` seconds (default 1800).
 
 Find the program folder with `rein list -l pre-push`.
 
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-pre-push#v0.1.1
+rein install -g github:tupe12334/rein-pre-push#v0.1.2
 ```
 
 ## Use

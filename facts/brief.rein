@@ -12,6 +12,8 @@ export default function brief({ repo }: Input) {
   pre-push folder (\`rein list -l pre-push\`). It prints JSON evidence: the
   hook system, its files and steps, hints for a timing guard, parallel runs
   and changed-file scope, and one timed run of the hook on a clean clone of
-  the default branch. Read the hook files and the code. Judge each fact from
-  the evidence and the code. Answer each fact as true or false.`;
+  the default branch. When the script fails,
+  show its "error" text, answer script_failed true and the other facts false.
+  Read the hook files and the code. Judge each fact from the evidence and
+  the code. Answer each fact as true or false.`;
 }

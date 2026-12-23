@@ -18,6 +18,10 @@ export default async function main({ repo }: Input) {
   /** The pre-push facts of the repo, judged from the evidence. */
   const facts: Facts = await request(brief(repo=repo));
 
+  if (facts.script_failed) {
+    return `Stop: hook-facts.sh failed for ${repo}. Report its "error" text.`;
+  }
+
   if (!facts.has_hook) { return addHook(repo=repo); }
 
   if (!facts.enforces_budget) { return enforceBudget(repo=repo); }

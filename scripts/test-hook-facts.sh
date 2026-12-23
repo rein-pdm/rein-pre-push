@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Check the failure paths of hook-facts.sh. Usage: scripts/test-hook-facts.sh
+set -euo pipefail
+script="$(cd "$(dirname "$0")" && pwd)/hook-facts.sh"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+out=""
+
+fail() { echo "FAIL: $1" >&2; echo "$out" >&2; exit 1; }
+repo() {
+  git init -q -b main "$1"
+  mkdir "$1/.githooks"
+  echo "$2" >"$1/.githooks/pre-push"
+  git -C "$1" add -A
+}
+commit() { git -C "$1" -c user.name=t -c user.email=t@t commit -qm t; }
+
+code=0; out="$("$script" "$tmp/missing")" || code=$?
+[ "$code" = 1 ] || fail "error must exit 1, got $code"
+
+repo "$tmp/fast" "echo hi"; commit "$tmp/fast"
+out="$("$script" "$tmp/fast" --measure)"
+[ "$(jq .measure.hook_exit_code <<<"$out")" = 0 ] || fail "want exit 0"
+
+repo "$tmp/slow" "sleep 30"; commit "$tmp/slow"
+start=$SECONDS
+out="$(PRE_PUSH_HOOK_LIMIT=1 "$script" "$tmp/slow" --measure)"
+[ $((SECONDS - start)) -lt 15 ] || fail "hook was not killed"
+[ "$(jq .measure.hook_exit_code <<<"$out")" = 137 ] || fail "want exit 137"
+
+repo "$tmp/sub" "true"
+printf '[submodule "x"]\n\tpath = x\n\turl = %s\n' "$tmp/nowhere" \
+  >"$tmp/sub/.gitmodules"
+git -C "$tmp/sub" add .gitmodules
+git -C "$tmp/sub" update-index --add --cacheinfo \
+  160000,1111111111111111111111111111111111111111,x
+commit "$tmp/sub"
+code=0; out="$("$script" "$tmp/sub" --measure)" || code=$?
+[ "$code" = 1 ] || fail "submodule failure must exit 1, got $code"
+grep -q "submodule update failed" <<<"$out" || fail "no sub.log in error"
+
+echo ok
