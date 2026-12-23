@@ -117,6 +117,14 @@ run_hook() {
   esac
 }
 
+# Kill a process and its children, recursively. A hook may start a child in
+# its own group (setpgrp), which a group kill alone would miss.
+kill_tree() {
+  local child
+  for child in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$child"; done
+  kill -KILL "$1" 2>/dev/null || true
+}
+
 # Run a command in its own process group and kill the group after a limit.
 # macOS has no timeout(1). A killed run exits 137.
 run_limited() {
@@ -127,8 +135,10 @@ run_limited() {
   pid=$!
   (sleep "$limit" && kill -KILL -- "-$pid") >/dev/null 2>&1 &
   watch=$!
+  trap 'kill_tree "$pid"; kill -KILL -- "-$pid" "-$watch" 2>/dev/null; exit 130' INT TERM HUP
   set +m
   wait "$pid" || code=$?
+  trap - INT TERM HUP
   kill -KILL -- "-$watch" 2>/dev/null || true
   return "$code"
 }
@@ -147,6 +157,10 @@ log_tail() {
 # Time one run of the hook in a clean clone of the default branch.
 time_hook() {
   local repo="$1" system="$2" tmp branch start end code=0 iexit=0
+  if ! [[ "${PRE_PUSH_HOOK_LIMIT:-1800}" =~ ^[0-9]+$ ]]; then
+    echo "PRE_PUSH_HOOK_LIMIT must be a whole number of seconds, got: $PRE_PUSH_HOOK_LIMIT" >&2
+    return 1
+  fi
   if [ "$system" = none ]; then
     jq -n '{error: "no pre-push hook found"}'
     return 0

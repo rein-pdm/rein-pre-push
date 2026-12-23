@@ -39,4 +39,25 @@ code=0; out="$("$script" "$tmp/sub" --measure)" || code=$?
 [ "$code" = 1 ] || fail "submodule failure must exit 1, got $code"
 grep -q "submodule update failed" <<<"$out" || fail "no sub.log in error"
 
+repo "$tmp/limit" "true"; commit "$tmp/limit"
+code=0; out="$(PRE_PUSH_HOOK_LIMIT=abc "$script" "$tmp/limit" --measure 2>&1)" || code=$?
+[ "$code" = 1 ] || fail "non-digit limit must exit 1, got $code"
+grep -q "PRE_PUSH_HOOK_LIMIT" <<<"$out" || fail "no limit error message"
+
+# A TERM to the run must not leave the hook's sleep behind.
+n=$((100000 + RANDOM))
+repo "$tmp/orphan" "perl -e 'setpgrp; exec @ARGV' sleep $n"; commit "$tmp/orphan"
+perl -e 'setpgrp; exec @ARGV' "$script" "$tmp/orphan" --measure \
+  >"$tmp/orphan.out" 2>&1 &
+spid=$!
+for _ in $(seq 300); do pgrep -qf "^sleep $n\$" && break; sleep 0.1; done
+pgrep -qf "^sleep $n\$" || fail "hook sleep never started"
+kill -TERM -- "-$spid"
+wait "$spid" 2>/dev/null || true
+sleep 1
+if pgrep -qf "^sleep $n\$"; then
+  pkill -KILL -f "^sleep $n\$" || true
+  fail "hook sleep $n survived TERM"
+fi
+
 echo ok
