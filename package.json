@@ -1,6 +1,6 @@
 {
   "name": "pre-push",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Keep a repository's pre-push hook under 10 minutes, one gate at a time.",
   "license": "MIT",
   "private": true,

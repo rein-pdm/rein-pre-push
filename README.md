@@ -20,7 +20,7 @@ Find the program folder with `rein list -l pre-push`.
 ## Install
 
 ```sh
-rein install -g github:tupe12334/rein-pre-push#v0.1.1
+rein install -g github:tupe12334/rein-pre-push#v0.1.2
 ```
 
 ## Use
