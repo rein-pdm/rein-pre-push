@@ -1,5 +1,8 @@
 /** The pre-push facts of a repository, judged from the evidence. */
 export default interface Facts {
+  /** True when scripts/hook-facts.sh exited non-zero and printed an
+   * "error" field. */
+  script_failed: boolean;
   /** True only when the repo has a pre-push hook that runs: husky
    * (.husky/pre-push), .githooks/pre-push with the hooks path set by the
    * repo's setup, lefthook, or simple-git-hooks. The hook must run the
