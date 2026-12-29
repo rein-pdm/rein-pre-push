@@ -35,4 +35,4 @@ Run `rein check .` before you push.
 
 ## License
 
-MIT
+[PolyForm Shield 1.0.0](LICENSE).
