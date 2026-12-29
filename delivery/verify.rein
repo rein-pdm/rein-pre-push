@@ -10,23 +10,36 @@ interface Input {
  */
 export default async function verify({ repo }: Input) {
   /** "met": the hook exits 0 and its total is at most 600 s. "missed":
-   * the hook exits 0 and its total is above 600 s. "cannot measure": the
-   * output has an error, or the hook fails on the clean clone. */
-  const result: "met" | "missed" | "cannot measure" = await request(`Run
-  scripts/hook-facts.sh <path of ${repo}> --measure from the pre-push folder
-  (\`rein list -l pre-push\`). Read measure.total_seconds,
-  measure.hook_exit_code and error. Answer "met" or "missed" from the total
-  when the hook exits 0. Answer "cannot measure" when error is set or the
-  hook exits non-zero.`);
+   * the hook exits 0 and its total is above 600 s. "hook fails": the hook
+   * exits non-zero on the clean clone. "cannot measure": the output has an
+   * error at the top level or in measure. */
+  const result: "met" | "missed" | "hook fails" | "cannot measure" =
+    await request(`Run scripts/hook-facts.sh <path of ${repo}> --measure
+  from the pre-push folder (\`rein list -l pre-push\`). Read
+  measure.total_seconds, measure.hook_exit_code, measure.install_exit_code
+  and error. Answer "met" or "missed" from the total when the hook exits
+  0. Answer "hook fails" when the hook exits non-zero. When
+  measure.install_exit_code is non-zero the run failed while installing
+  dependencies, so the failure is an install failure, not a failing hook
+  step: say so in the report. Answer "cannot measure" when error is set at
+  the top level or in measure.`);
 
   if (result === "met") {
     return `Pre-push is complete for ${repo}: the hook finishes in 600 s.`;
   }
 
+  if (result === "hook fails") {
+    return `Stop. Verdict: the pre-push hook of ${repo} fails on a clean
+    clone of the default branch. Report measure.hook_exit_code. Report what
+    failed: when measure.install_exit_code is non-zero, report the dependency
+    install failure instead of naming a hook step; otherwise name the failing
+    step from measure.log_tail. Report measure.total_seconds and each step's
+    time from measure.timing_lines. Then end the run. Do not retry the hook.`;
+  }
+
   if (result === "cannot measure") {
     return `Stop. You cannot measure the pre-push hook of ${repo}. Report
-    what is missing: the error, or the step that fails on the clean clone.
-    Then end the run. Do not wait for it.`;
+    the error. Then end the run. Do not retry the hook.`;
   }
 
   return fix(repo=repo);

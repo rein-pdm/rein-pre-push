@@ -7,7 +7,7 @@ A [Rein](https://github.com/rein-lang/rein) program that keeps a repository's pr
 3. Independent read-only checks run one after another: `steps/parallelize`.
 4. Slow steps run for every change, even when the change touches no file they cover: `steps/scope`.
 5. A clean run of the hook on the default branch takes more than 600 seconds: `steps/trim`.
-6. All gates pass: `delivery/verify` runs the hook again on a clean clone. When the run passes 600 seconds, `delivery/fix` cuts the slowest step in one pull request.
+6. All gates pass: `delivery/verify` runs the hook again on a clean clone. When the run passes 600 seconds, `delivery/fix` cuts the slowest step in one pull request. When the hook fails on the clean clone, the run ends with a verdict that names the failing step, or the dependency install failure when the install itself failed, and lists the hook exit code and each step's time.
 
 No gate drops a check to meet the budget. Each pull request measures the hook's total time before and after the change, and writes both numbers, with each step's time, in the pull request body.
 
